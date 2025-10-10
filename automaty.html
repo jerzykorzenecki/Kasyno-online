@@ -120,9 +120,9 @@ function checkResult(res) {
     let bet = 50; // stawka za spin
 
     if (res[0] === res[1] && res[1] === res[2]) {
-        updateBudget(bet * 4);
+        updateBudget(bet * 10);
         winSound.play();
-        message.textContent = "💰 JACKPOT! Wygrałeś " + (bet * 4) + " żetonów!";
+        message.textContent = "💰 JACKPOT! Wygrałeś " + (bet * 10) + " żetonów!";
         message.style.color = "gold";
     } else if (res[0] === res[1] || res[1] === res[2] || res[0] === res[2]) {
         updateBudget(bet * 1);
@@ -218,4 +218,5 @@ document.addEventListener("DOMContentLoaded", function() {
 </script>
 
 </body>
+
 </html>
