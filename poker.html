@@ -215,9 +215,25 @@ function renderHands() {
 
 // 🔹 Czekanie – kolejne etapy gry
 function check() {
-    if (stage === 0) { revealCommunity(3); stage++; }
-    else if (stage === 1) { revealCommunity(1); stage++; }
-    else if (stage === 2) showdown();
+    if (stage === 0) { 
+        // FLOP
+        revealCommunity(3); 
+        stage++; 
+    } 
+    else if (stage === 1) { 
+        // TURN
+        revealCommunity(1); 
+        stage++; 
+    } 
+    else if (stage === 2) { 
+        // RIVER
+        revealCommunity(1); 
+        stage++; 
+    } 
+    else if (stage === 3) { 
+        // SHOWDOWN
+        showdown(); 
+    }
 }
 
 // 🔹 Wejście (stawka)
@@ -294,4 +310,5 @@ function evaluateHand(cards) {
 }
 </script>
 </body>
+
 </html>
