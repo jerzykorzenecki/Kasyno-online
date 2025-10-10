@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<title>Automaty - Kasyno Online</title>
+<link rel="stylesheet" href="style.css">
+<script src="script.js" defer></script>
+<style>
+.slot-machine {
+    margin-top: 50px;
+    display: inline-block;
+    background: rgba(0,0,0,0.7);
+    border: 3px solid cyan;
+    padding: 30px;
+    border-radius: 15px;
+    box-shadow: 0 0 20px #00eaff;
+}
+.reels {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 20px;
+}
+.reel {
+    width: 80px;
+    height: 80px;
+    margin: 0 10px;
+    background: radial-gradient(circle at center, #222 0%, #000 100%);
+    border-radius: 10px;
+    border: 2px solid cyan;
+    font-size: 50px;
+    line-height: 80px;
+    text-align: center;
+    overflow: hidden;
+    position: relative;
+}
+.spin-button {
+    background: cyan;
+    color: black;
+    font-weight: bold;
+    border: none;
+    padding: 12px 25px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 18px;
+    transition: 0.2s;
+}
+.spin-button:hover {
+    background: #00ffaa;
+    transform: scale(1.05);
+}
+#message {
+    margin-top: 15px;
+    font-size: 22px;
+    text-shadow: 0 0 10px gold;
+}
+</style>
+</head>
+<body>
+<header>
+    <h1>🎰 Automaty</h1>
+</header>
+
+<nav>
+    <a href="index.html">🏠 Strona główna</a>
+    <a href="automaty.html">🎰 Automaty</a>
+    <a href="ruletka.html">🎡 Ruletka</a>
+    <a href="blackjack.html">♠️ Blackjack</a>
+    <a href="poker.html">♥️ Poker</a>
+</nav>
+
+<main>
+    <h2>💎 Budżet: <span id="budget">1000</span> żetonów</h2>
+    <div class="slot-machine">
+        <div class="reels">
+            <div id="r1" class="reel">🍒</div>
+            <div id="r2" class="reel">💎</div>
+            <div id="r3" class="reel">⭐</div>
+        </div>
+        <button class="spin-button" onclick="spin()">🎲 Zakręć!</button>
+        <div id="message"></div>
+    </div>
+</main>
+
+<audio id="spinSound" src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_62b24a61a8.mp3?filename=casino-slot-machine-110938.mp3"></audio>
+<audio id="winSound" src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_d6a74c163b.mp3?filename=casino-win-sound-110937.mp3"></audio>
+
+<script>
+const symbols = ['🍒','🍋','🍉','💎','⭐','🔔','🍀','7️⃣'];
+const reels = ['r1','r2','r3'];
+
+function spin() {
+    const spinSound = document.getElementById('spinSound');
+    spinSound.currentTime = 0;
+    spinSound.play();
+    
+    let results = [];
+    let rotations = 20; // liczba obrotów animacji
+
+    for (let i = 0; i < reels.length; i++) {
+        let reel = document.getElementById(reels[i]);
+        let count = 0;
+
+        let spinInterval = setInterval(() => {
+            reel.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+            count++;
+            if (count > rotations + i * 5) {
+                clearInterval(spinInterval);
+                results[i] = reel.textContent;
+
+                // Gdy wszystkie bębny się zatrzymają
+                if (results.filter(Boolean).length === 3) checkResult(results);
+            }
+        }, 100);
+    }
+}
+
+function checkResult(res) {
+    const winSound = document.getElementById('winSound');
+    const message = document.getElementById('message');
+    let bet = 50; // stawka za spin
+
+    if (res[0] === res[1] && res[1] === res[2]) {
+        updateBudget(bet * 4);
+        winSound.play();
+        message.textContent = "💰 JACKPOT! Wygrałeś " + (bet * 4) + " żetonów!";
+        message.style.color = "gold";
+    } else if (res[0] === res[1] || res[1] === res[2] || res[0] === res[2]) {
+        updateBudget(bet * 1);
+        message.textContent = "🙂 Mała wygrana: +" + bet + " żetonów.";
+        message.style.color = "lightgreen";
+    } else {
+        updateBudget(-bet);
+        message.textContent = "😢 Przegrana: -" + bet + " żetonów.";
+        message.style.color = "red";
+    }
+}
+</script>
+
+<button class="accordion">📖 Pokaż zasady gry i instrukcję</button>
+<div class="panel">
+  <h2>🎰 O grze: Automaty</h2>
+  <p>
+    <strong>Opis:</strong> Automaty to najprostsza i najpopularniejsza forma zabawy w kasynie.
+	Kręcisz bębnami i czekasz, aż symbole ułożą się w zwycieńską kombinację.
+  </p>
+
+  <h3>📜 Zasady gry:</h3>
+  <ul>
+    <li>Wybierz stawkę i kliknij <strong>Zakręć</strong>.</li>
+    <li>Trzy takie same symbole = wygrana!</li>
+    <li>Niektóre symbole mają większą wartość niż inne.</li>
+    <li>Im większa stawka - tym większa potencjalna wygrana.</li>
+  </ul>
+
+  <h3>🎮 Sterowanie:</h3>
+  <ul>
+    <li>Kliknij przycisk <strong>Zakręć</strong>, aby rozpocząć grę.</li>
+    <li>Efekty wizualne pokazują kręcące się bębny.</li>
+    <li>Twój wynik pojawi się po zatrzymanie animacji.</li>
+  </ul>
+</div>
+
+<style>
+.accordion {
+  background-color: #0f3;
+  color: black;
+  cursor: pointer;
+  padding: 15px;
+  width: 80%;
+  text-align: center;
+  border: none;
+  outline: none;
+  transition: background-color 0.3s;
+  margin: 20px auto;
+  font-weight: bold;
+  border-radius: 8px;
+  display: block;
+}
+
+.accordion:hover {
+  background-color: #2fff9a;
+}
+
+.panel {
+  padding: 0 20px;
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.4s ease-out;
+  background-color: rgba(255, 255, 255, 0.1);
+  width: 80%;
+  margin: 0 auto 30px;
+  border-radius: 10px;
+}
+.panel h2, .panel h3 {
+  color: #0ff;
+}
+.panel ul {
+  text-align: left;
+}
+</style>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+  const acc = document.querySelector(".accordion");
+  const panel = document.querySelector(".panel");
+
+  acc.addEventListener("click", function() {
+    this.classList.toggle("active");
+    if (panel.style.maxHeight) {
+      panel.style.maxHeight = null;
+      this.textContent = "📖 Pokaż zasady gry i instrukcję";
+    } else {
+      panel.style.maxHeight = panel.scrollHeight + "px";
+      this.textContent = "🔽 Ukryj zasady gry";
+    }
+  });
+});
+</script>
+
+</body>
+</html>

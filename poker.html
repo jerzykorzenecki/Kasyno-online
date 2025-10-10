@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<title>Kasyno Royale – Poker Texas Hold’em</title>
+<style>
+body {
+    margin: 0;
+    background: radial-gradient(circle at center, #02111d, #000);
+    color: #d6e4ff;
+    font-family: 'Segoe UI', sans-serif;
+    text-align: center;
+    overflow-x: hidden;
+}
+header {
+    background: linear-gradient(90deg, #001933, #003366, #001933);
+    padding: 15px;
+    color: #00c8ff;
+    font-size: 28px;
+    font-weight: bold;
+    text-shadow: 0 0 15px #00eaff;
+    box-shadow: 0 0 25px #00eaff;
+}
+nav a {
+    color: #00eaff;
+    text-decoration: none;
+    margin: 0 15px;
+    font-weight: bold;
+    transition: 0.3s;
+}
+nav a:hover {
+    color: gold;
+    text-shadow: 0 0 15px gold;
+}
+#budget {
+    margin-top: 10px;
+    color: gold;
+    font-size: 20px;
+}
+#table {
+    margin: 30px auto;
+    padding: 20px;
+    width: 90%;
+    max-width: 1000px;
+    background: rgba(0, 25, 51, 0.6);
+    border-radius: 25px;
+    box-shadow: 0 0 25px rgba(0, 238, 255, 0.5);
+}
+h2 {
+    color: #00eaff;
+    text-shadow: 0 0 15px #00eaff;
+}
+.card {
+    width: 80px;
+    margin: 5px;
+    transition: transform 0.6s;
+}
+.hand, #community {
+    display: flex;
+    justify-content: center;
+}
+#actions button {
+    background: linear-gradient(90deg, #00eaff, #0088ff);
+    color: black;
+    border: none;
+    border-radius: 10px;
+    margin: 10px;
+    padding: 10px 20px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s;
+}
+#actions button:hover {
+    transform: scale(1.1);
+    background: gold;
+}
+#pot {
+    font-size: 22px;
+    margin-top: 15px;
+    color: #00ffb7;
+    text-shadow: 0 0 10px #00ffb7;
+}
+#result {
+    margin-top: 20px;
+    font-size: 20px;
+    color: #00ff88;
+    font-weight: bold;
+}
+details {
+    margin-top: 20px;
+    background: rgba(0,0,0,0.4);
+    border-radius: 10px;
+    padding: 15px;
+    color: #b3e6ff;
+}
+summary {
+    color: #00c8ff;
+    cursor: pointer;
+    font-weight: bold;
+    text-shadow: 0 0 10px #00c8ff;
+}
+footer {
+    margin-top: 30px;
+    font-size: 14px;
+    color: #77aaff;
+}
+</style>
+</head>
+<body>
+<header>💎 Kasyno Royale – Poker Texas Hold’em 💎</header>
+
+<nav>
+    <a href="index.html">🏠 Strona główna</a>
+    <a href="blackjack.html">🃑 Blackjack</a>
+    <a href="ruletka.html">🎯 Ruletka</a>
+    <a href="automaty.html">🎰 Automaty</a>
+</nav>
+
+<div id="budget">💰 Budżet: <span id="money">0</span> żetonów</div>
+<div id="pot">🎲 Pula: <span id="pot-value">0</span> żetonów</div>
+
+<div id="table">
+    <h2>Twoja ręka</h2>
+    <div id="player-hand" class="hand"></div>
+
+    <h2>Karty wspólne</h2>
+    <div id="community"></div>
+
+    <h2>Ręka bota</h2>
+    <div id="bot-hand" class="hand"></div>
+
+    <div id="actions">
+        <input type="number" id="bet-amount" min="50" step="50" value="100">
+        <button onclick="startRound()">Nowa runda</button>
+        <button onclick="fold()">Spasuj</button>
+        <button onclick="check()">Czekaj</button>
+        <button onclick="raiseBet()">Wejdź</button>
+    </div>
+
+    <div id="result"></div>
+</div>
+
+<details>
+    <summary>📜 Pokaż/Ukryj instrukcję gry</summary>
+    <p><b>Texas Hold’em</b> to klasyczna odmiana pokera. Każdy gracz otrzymuje 2 karty własne, a na stole pojawia się 5 kart wspólnych. Celem jest stworzenie najlepszego układu 5 kart.</p>
+    <ul>
+        <li><b>Nowa runda</b> rozdaje karty, ale nie pobiera żetonów.</li>
+        <li><b>Wejdź</b> dodaje żetony do puli i zwiększa emocje!</li>
+        <li><b>Czekaj</b> odsłania kolejne karty wspólne.</li>
+        <li>Flop pojawia się dopiero po pierwszej turze.</li>
+        <li>Na końcu pokazywane są układy i zwycięzca.</li>
+    </ul>
+</details>
+
+<footer>© 2025 Kasyno Royale Online | Styl Neon Casino by ChatGPT</footer>
+
+<audio id="music" autoplay loop>
+  <source src="https://cdn.pixabay.com/download/audio/2023/06/01/audio_7dbf8b5f8c.mp3?filename=vegas-night-145492.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+let deck = [], playerHand = [], botHand = [], community = [];
+let stage = 0, pot = 0, money = 0;
+
+const moneyEl = document.getElementById("money");
+const potEl = document.getElementById("pot-value");
+const resultEl = document.getElementById("result");
+
+function loadBudget() {
+    let saved = localStorage.getItem("casinoBudget");
+    money = saved ? parseInt(saved) : 1000;
+    updateMoney();
+}
+function saveBudget() {
+    localStorage.setItem("casinoBudget", money);
+}
+function updateMoney() {
+    moneyEl.textContent = money;
+}
+loadBudget();
+
+function createDeck() {
+    const suits = ["S","H","D","C"];
+    const values = ["2","3","4","5","6","7","8","9","0","J","Q","K","A"];
+    deck = [];
+    for (let s of suits) for (let v of values) deck.push(v+s);
+    deck.sort(() => Math.random() - 0.5);
+}
+
+function cardHTML(code) {
+    return `<img class="card" src="https://deckofcardsapi.com/static/img/${code}.png">`;
+}
+function backCard() {
+    return `<img class="card" src="https://deckofcardsapi.com/static/img/back.png">`;
+}
+
+// 🔹 START rundy (nie pobiera żetonów)
+function startRound() {
+    createDeck();
+    playerHand = [deck.pop(), deck.pop()];
+    botHand = [deck.pop(), deck.pop()];
+    community = [];
+    stage = 0;
+    resultEl.innerHTML = "";
+    renderHands();
+    pot = 0;
+    potEl.textContent = pot;
+}
+
+function renderHands() {
+    document.getElementById("player-hand").innerHTML = playerHand.map(cardHTML).join("");
+    document.getElementById("bot-hand").innerHTML = botHand.map(backCard).join("");
+    document.getElementById("community").innerHTML = "";
+}
+
+// 🔹 Czekanie – kolejne etapy gry
+function check() {
+    if (stage === 0) { revealCommunity(3); stage++; }
+    else if (stage === 1) { revealCommunity(1); stage++; }
+    else if (stage === 2) showdown();
+}
+
+// 🔹 Wejście (stawka)
+function raiseBet() {
+    const bet = parseInt(document.getElementById("bet-amount").value);
+    if (money < bet) return alert("Nie masz tylu żetonów!");
+    money -= bet;
+    pot += bet * 2;
+    updateMoney();
+    potEl.textContent = pot;
+    saveBudget();
+    check();
+}
+
+// 🔹 Spasowanie
+function fold() {
+    botReveal();
+    resultEl.innerHTML = "😞 Spasowałeś – bot zgarnia pulę.";
+    pot = 0;
+    potEl.textContent = pot;
+}
+
+// 🔹 Odkrywanie kart wspólnych
+function revealCommunity(num) {
+    for (let i=0;i<num;i++) community.push(deck.pop());
+    document.getElementById("community").innerHTML = community.map(cardHTML).join("");
+}
+
+// 🔹 Pokazanie kart bota
+function botReveal() {
+    document.getElementById("bot-hand").innerHTML = botHand.map(cardHTML).join("");
+}
+
+// 🔹 Rozstrzygnięcie
+function showdown() {
+    botReveal();
+    let playerBest = evaluateHand([...playerHand, ...community]);
+    let botBest = evaluateHand([...botHand, ...community]);
+    let winner = playerBest.rank > botBest.rank ? "Gracz" : "Bot";
+    if (winner === "Gracz") {
+        money += pot;
+        saveBudget();
+        updateMoney();
+    }
+    resultEl.innerHTML = `<b>${winner} wygrywa!</b><br>
+    Układ gracza: ${playerBest.name}<br>
+    Układ bota: ${botBest.name}<br>
+    🪙 Pula wynosiła ${pot} żetonów.`;
+    pot = 0;
+    potEl.textContent = pot;
+}
+
+// 🔹 Ocena układu (uproszczona)
+function evaluateHand(cards) {
+    const values = cards.map(c=>c[0]);
+    const suits = cards.map(c=>c[1]);
+    const counts = {};
+    for (let v of values) counts[v] = (counts[v]||0)+1;
+    let maxCount = Math.max(...Object.values(counts));
+    let flush = suits.every(s=>s===suits[0]);
+    const order = "234567890JQKA";
+    let sorted = values.map(v=>order.indexOf(v)).sort((a,b)=>a-b);
+    let straight = sorted.every((v,i)=>i===0 || v-sorted[i-1]===1);
+
+    if (straight && flush) return {rank:8,name:"Poker (Straight Flush)"};
+    if (maxCount===4) return {rank:7,name:"Kareta"};
+    if (maxCount===3 && Object.values(counts).includes(2)) return {rank:6,name:"Full"};
+    if (flush) return {rank:5,name:"Kolor"};
+    if (straight) return {rank:4,name:"Strit"};
+    if (maxCount===3) return {rank:3,name:"Trójka"};
+    if (Object.values(counts).filter(v=>v===2).length===2) return {rank:2,name:"Dwie pary"};
+    if (Object.values(counts).includes(2)) return {rank:1,name:"Para"};
+    return {rank:0,name:"Wysoka karta"};
+}
+</script>
+</body>
+</html>

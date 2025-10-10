@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<title>Ruletka - Kasyno Online</title>
+<style>
+body {
+  background: radial-gradient(circle at center, #022 0%, #000 100%);
+  color: white;
+  text-align: center;
+  font-family: Arial, sans-serif;
+}
+
+header, nav {
+  margin: 10px 0;
+}
+
+nav a {
+  color: #0ff;
+  margin: 0 10px;
+  text-decoration: none;
+  font-weight: bold;
+}
+
+nav a:hover {
+  text-shadow: 0 0 10px #0ff;
+}
+
+/* --- Ko?o ruletki --- */
+#roulette {
+  position: relative;
+  width: 300px;
+  height: 300px;
+  border-radius: 50%;
+  border: 8px solid gold;
+  margin: 40px auto;
+  background: conic-gradient(
+    red 0deg 9.73deg, black 9.73deg 19.46deg,
+    red 19.46deg 29.19deg, black 29.19deg 38.92deg,
+    red 38.92deg 48.65deg, black 48.65deg 58.38deg,
+    red 58.38deg 68.11deg, black 68.11deg 77.84deg,
+    red 77.84deg 87.57deg, black 87.57deg 97.3deg,
+    red 97.3deg 107.03deg, black 107.03deg 116.76deg,
+    red 116.76deg 126.49deg, black 126.49deg 136.22deg,
+    red 136.22deg 145.95deg, black 145.95deg 155.68deg,
+    red 155.68deg 165.41deg, black 165.41deg 175.14deg,
+    red 175.14deg 184.87deg, black 184.87deg 194.6deg,
+    red 194.6deg 204.33deg, black 204.33deg 214.06deg,
+    red 214.06deg 223.79deg, black 223.79deg 233.52deg,
+    red 233.52deg 243.25deg, black 243.25deg 252.98deg,
+    red 252.98deg 262.71deg, black 262.71deg 272.44deg,
+    red 272.44deg 282.17deg, black 282.17deg 291.9deg,
+    red 291.9deg 301.63deg, black 301.63deg 311.36deg,
+    red 311.36deg 321.09deg, black 321.09deg 330.82deg,
+    red 330.82deg 340.55deg, black 340.55deg 350.28deg,
+    green 350.28deg 360deg
+  );
+}
+
+.ball {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: white;
+  top: 6px;
+  left: 141px;
+  transform-origin: 50% 144px; /* idealne wy?rodkowanie na g車rze ko?a */
+  transform: rotate(0deg);
+  transition: transform 5s cubic-bezier(0.2, 0.7, 0.4, 1);
+}
+
+#controls {
+  margin-top: 30px;
+}
+
+button {
+  background: #00ffaa;
+  color: black;
+  font-weight: bold;
+  padding: 10px 20px;
+  border: none;
+  border-radius: 8px;
+  margin: 5px;
+  cursor: pointer;
+  transition: 0.3s;
+}
+button:hover {
+  background: cyan;
+  transform: scale(1.1);
+}
+
+#result {
+  margin-top: 20px;
+  font-size: 22px;
+  text-shadow: 0 0 10px gold;
+}
+
+/* --- Styl instrukcji gry --- */
+.accordion {
+  background-color: #0f3;
+  color: black;
+  cursor: pointer;
+  padding: 15px;
+  width: 80%;
+  text-align: center;
+  border: none;
+  outline: none;
+  transition: background-color 0.3s;
+  margin: 20px auto;
+  font-weight: bold;
+  border-radius: 8px;
+  display: block;
+}
+
+.accordion:hover {
+  background-color: #2fff9a;
+}
+
+.panel {
+  padding: 0 20px;
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.4s ease-out;
+  background-color: rgba(255, 255, 255, 0.1);
+  width: 80%;
+  margin: 0 auto 30px;
+  border-radius: 10px;
+}
+
+.panel h2, .panel h3 {
+  color: #0ff;
+}
+
+.panel ul {
+  text-align: left;
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Ruletka</h1>
+</header>
+
+<nav>
+  <a href="index.html">Strona g?車wna</a>
+  <a href="automaty.html">Automaty</a>
+  <a href="ruletka.html">Ruletka</a>
+  <a href="blackjack.html">Blackjack</a>
+  <a href="poker.html">Poker</a>
+</nav>
+
+<h2>Bud?et: <span id="budget">1000</span> ?eton車w</h2>
+
+<div id="roulette">
+  <div id="ball" class="ball"></div>
+</div>
+
+<div id="controls">
+  <label for="bet">Postaw (?etony):</label>
+  <input type="number" id="bet" value="100" min="10" step="10">
+  <br><br>
+  <label for="choice">Wybierz kolor:</label>
+  <select id="choice">
+    <option value="red">Czerwony</option>
+    <option value="black">Czarny</option>
+    <option value="green">Zielony (0)</option>
+  </select>
+  <br><br>
+  <button onclick="spinRoulette()">Zakr??!</button>
+</div>
+
+<div id="result"></div>
+
+<!-- ?? D?wi?ki -->
+<audio id="spinSound" src="https://cdn.pixabay.com/download/audio/2022/03/10/audio_50192a4d4d.mp3?filename=roulette-wheel-113843.mp3"></audio>
+<audio id="winSound" src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_d6a74c163b.mp3?filename=casino-win-sound-110937.mp3"></audio>
+
+<!-- ?? Sekcja z instrukcj? gry -->
+<button class="accordion">Poka? zasady gry i instrukcji</button>
+<div class="panel">
+  <h2>O grze: Ruletka</h2>
+  <p>
+    <strong>Opis:</strong> Ruletka to klasyczna gra kasynowa, w kt車rej obstawiasz kolor lub numer.
+    Krupier kr?ci ko?em, a kulka decyduje o wyniku.
+  </p>
+
+  <h3>Zasady gry:</h3>
+  <ul>
+    <li>Wybierz kolor: czerwony, czarny lub zielony (0).</li>
+    <li>Ustal wysoko?? zak?adu i kliknij <strong>Zakr??</strong>.</li>
+    <li>Je?li wypadnie Tw車j kolor 〞 wygrywasz 2℅ (lub 14℅ za zielony)!</li>
+    <li>Kulka naprawd? si? kr?ci 〞 poczekaj, a? zatrzyma si? na polu.</li>
+  </ul>
+
+  <h3>Sterowanie:</h3>
+  <ul>
+    <li>Wybierz stawk? i kolor.</li>
+    <li>Naci?nij <strong>Zakr??</strong> by rozpocz?? losowanie.</li>
+    <li>Efekty d?wi?kowe i animacja dodaj? realizmu!</li>
+  </ul>
+</div>
+
+<script>
+let spinning = false;
+
+function spinRoulette() {
+  if (spinning) return;
+  spinning = true;
+
+  const bet = parseInt(document.getElementById("bet").value);
+  const choice = document.getElementById("choice").value;
+  const ball = document.getElementById("ball");
+  const resultDiv = document.getElementById("result");
+  const spinSound = document.getElementById("spinSound");
+  const winSound = document.getElementById("winSound");
+
+  // reset pozycji kulki (?eby ka?dy spin zaczyna? z g車ry)
+  ball.style.transition = "none";
+  ball.style.transform = "rotate(0deg)";
+
+  // wymuszenie przerysowania (hack na Chrome)
+  ball.offsetHeight;
+
+  spinSound.play();
+  resultDiv.textContent = "Kulka w ruchu... ??";
+
+  const outcome = Math.floor(Math.random() * 37);
+  const color = outcome === 0 ? "green" : (outcome % 2 === 0 ? "black" : "red");
+
+  // dok?adny ?rodek pola (+4.865～ korekta)
+  const segmentAngle = 360 / 37;
+  const stopAngle = 1800 + (360 - ((outcome * segmentAngle) + segmentAngle / 2));
+
+  ball.style.transition = "transform 5s cubic-bezier(0.2, 0.7, 0.4, 1)";
+  ball.style.transform = `rotate(${stopAngle}deg)`;
+
+  setTimeout(() => {
+    spinning = false;
+    let message = `Wypad?o ${outcome} (${color}) ?? `;
+    let budget = parseInt(document.getElementById("budget").textContent);
+
+    if (color === choice) {
+      const winAmount = color === "green" ? bet * 14 : bet * 2;
+      budget += winAmount;
+      resultDiv.textContent = message + `Wygra?e? ${winAmount} ?eton車w! ??`;
+      winSound.play();
+    } else {
+      budget -= bet;
+      resultDiv.textContent = message + `Przegra?e? ${bet} ?eton車w. ??`;
+    }
+
+    document.getElementById("budget").textContent = budget;
+  }, 5000);
+}
+
+// rozwijane zasady gry
+document.addEventListener("DOMContentLoaded", function() {
+  const acc = document.querySelector(".accordion");
+  const panel = document.querySelector(".panel");
+
+  acc.addEventListener("click", function() {
+    this.classList.toggle("active");
+    if (panel.style.maxHeight) {
+      panel.style.maxHeight = null;
+      this.textContent = "?? Poka? zasady gry i instrukcj?";
+    } else {
+      panel.style.maxHeight = panel.scrollHeight + "px";
+      this.textContent = "?? Ukryj zasady gry";
+    }
+  });
+});
+</script>
+</body>
+</html>
